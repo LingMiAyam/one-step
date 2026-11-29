@@ -231,18 +231,11 @@ public class DetailPanel extends JPanel {
         Goal selected = getSelectedGoal();
         if (selected == null) return;
 
-        // >>> PERBAIKAN BUG 4 (awal) <<<
-        // Simpan nomor baris yang sedang dipilih, karena loadTask() mengosongkan tabel
-        // (setRowCount(0)) sehingga pilihan baris hilang.
         int barisTerpilih = tableTarget.getSelectedRow();
-        // >>> PERBAIKAN BUG 4 (akhir) <<<
 
         try {
             taskRepo.updateGoalStatus(selected.getId(), statusBaru);
             loadTask(currentTask.getId());
-
-            // Urutan target tidak berubah saat status diganti, jadi baris yang sama
-            // bisa dipilih kembali (dicek dulu agar tidak error kalau tabel kosong).
             if (barisTerpilih >= 0 && barisTerpilih < tableTarget.getRowCount()) {
                 tableTarget.setRowSelectionInterval(barisTerpilih, barisTerpilih);
             }
@@ -291,7 +284,6 @@ public class DetailPanel extends JPanel {
                 "Konfirmasi Hapus Tugas", JOptionPane.YES_NO_OPTION);
         if (konfirmasi == JOptionPane.YES_OPTION) {
             try {
-                // Hapus di SQLite dulu (ON DELETE CASCADE otomatis hapus goals)
                 taskRepo.deleteTask(currentTask.getId());
                 mainFrame.bukaDashboard();
             } catch (DataAccessException ex) {
